@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Merge Sort Performance Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2E86AB;
+            text-align: center;
+        }
+        canvas {
+            display: block;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+        }
+        .instructions {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Merge Sort Performance Analysis</h1>
+        <h3 style="text-align: center; color: #666;">Execution Time vs Array Size</h3>
+        <canvas id="chart" width="900" height="500"></canvas>
+        
+        <div class="instructions">
+            <h3>How to save this graph as an image:</h3>
+            <ol>
+                <li><strong>Right-click</strong> on the graph above</li>
+                <li>Select <strong>"Save image as..."</strong></li>
+                <li>Save as <strong>merge_sort_graph.png</strong></li>
+            </ol>
+            <p><strong>Or use screenshot:</strong> Windows Key + Shift + S (Windows) or Cmd + Shift + 4 (Mac)</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('chart');
+        const ctx = canvas.getContext('2d');
+        
+        // Data
+        const sizes = [100, 500, 1000, 2000, 5000, 10000, 15000, 20000];
+        const times = [0.22530555725097656, 1.3546943664550781, 2.9897689819335938, 11.913776397705078, 23.82206916809082, 129.4727325439453, 77.3165225982666, 103.32775115966797];
+        
+        // Chart dimensions
+        const padding = 60;
+        const chartWidth = canvas.width - 2 * padding;
+        const chartHeight = canvas.height - 2 * padding;
+        
+        // Find max values
+        const maxSize = Math.max(...sizes);
+        const maxTime = Math.max(...times);
+        
+        // Clear canvas
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+            const y = padding + (chartHeight / 5) * i;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(canvas.width - padding, y);
+            ctx.stroke();
+        }
+        
+        // Draw axes
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, canvas.height - padding);
+        ctx.lineTo(canvas.width - padding, canvas.height - padding);
+        ctx.stroke();
+        
+        // Draw Y-axis labels
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 12px Arial';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 5; i++) {
+            const value = (maxTime / 5 * (5 - i)).toFixed(2);
+            const y = padding + (chartHeight / 5) * i;
+            ctx.fillText(value, padding - 10, y + 5);
+        }
+        
+        // Draw X-axis labels
+        ctx.textAlign = 'center';
+        sizes.forEach((size, index) => {
+            const x = padding + (chartWidth / (sizes.length - 1)) * index;
+            const y = canvas.height - padding + 20;
+            ctx.fillText(size, x, y);
+        });
+        
+        // Draw axis titles
+        ctx.font = 'bold 14px Arial';
+        ctx.fillStyle = '#2E86AB';
+        
+        // Y-axis title
+        ctx.save();
+        ctx.translate(20, canvas.height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Execution Time (milliseconds)', 0, 0);
+        ctx.restore();
+        
+        // X-axis title
+        ctx.fillText('Array Size (n)', canvas.width / 2, canvas.height - 10);
+        
+        // Draw data points and line
+        ctx.strokeStyle = '#2E86AB';
+        ctx.fillStyle = '#2E86AB';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        
+        sizes.forEach((size, index) => {
+            const x = padding + (chartWidth / (sizes.length - 1)) * index;
+            const y = canvas.height - padding - (times[index] / maxTime) * chartHeight;
+            
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        });
+        ctx.stroke();
+        
+        // Draw points
+        sizes.forEach((size, index) => {
+            const x = padding + (chartWidth / (sizes.length - 1)) * index;
+            const y = canvas.height - padding - (times[index] / maxTime) * chartHeight;
+            
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    </script>
+</body>
+</html>
